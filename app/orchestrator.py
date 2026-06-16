@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import unicodedata
 from copy import deepcopy
 from dataclasses import dataclass
 
@@ -9,7 +10,7 @@ from app.agents.explanation_agent import explain_travel_plan
 from app.agents.planning_agent import plan_itinerary
 from app.agents.preference_agent import extract_preferences
 from app.models.activity import Activity
-from app.models.itinerary import Itinerary, ItineraryDay, ValidationResult
+from app.models.itinerary import Itinerary, ValidationResult
 from app.models.preference_source import PreferenceSource
 from app.models.user_profile import UserProfile
 from app.rag.preference_documents import load_preference_sources, save_preference_sources
@@ -135,21 +136,6 @@ def build_travel_plan(
     )
 
 
-def _generate_itinerary(destination: str, days: int, activities: list[Activity]) -> Itinerary:
-    plan_days: list[ItineraryDay] = []
-    days = max(1, min(days, 14))
-    activities_per_day = 3
-
-    for day_number in range(1, days + 1):
-        start = (day_number - 1) * activities_per_day
-        selected = activities[start : start + activities_per_day]
-        if not selected:
-            selected = activities[:activities_per_day]
-        plan_days.append(ItineraryDay(day=day_number, activities=selected))
-
-    return Itinerary(destination=destination, days=plan_days)
-
-
 def _deduplicate_activities(activities: list[Activity]) -> list[Activity]:
     seen: set[str] = set()
     unique: list[Activity] = []
@@ -169,14 +155,20 @@ def _filter_avoided_activities(activities: list[Activity], avoid: list[str]) -> 
 
 
 def _activity_conflicts_with_avoid(activity: Activity, avoid: list[str]) -> bool:
-    haystack = f"{activity.name} {activity.category} {activity.description}".lower()
-    avoid_text = " ".join(avoid).lower()
+    haystack = _normalize_text(f"{activity.name} {activity.category} {activity.description}")
+    avoid_text = _normalize_text(" ".join(avoid))
     if any(term in avoid_text for term in ["food", "restaurant", "cafe"]):
         return activity.category == "food" or any(
-            term in haystack for term in ["restaurant", "food", "cafe", "café", "creperie", "crêperie"]
+            term in haystack for term in ["restaurant", "food", "cafe", "creperie"]
         )
     if any(term in avoid_text for term in ["museum", "museums"]):
         return "museum" in haystack or activity.category == "museum"
     if any(term in avoid_text for term in ["nightlife", "club"]):
         return activity.category == "nightlife" or any(term in haystack for term in ["club", "nightlife", "bar"])
-    return any(term and term in haystack for term in avoid)
+    return any(term and _normalize_text(term) in haystack for term in avoid)
+
+
+def _normalize_text(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value).lower())
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return " ".join(text.split())

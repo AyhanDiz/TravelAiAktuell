@@ -252,6 +252,9 @@ def _show_profile_summary(profile) -> None:
     _show_items(profile.interests)
     st.markdown("**Meiden**")
     _show_items(profile.avoid)
+    if profile.uploaded_sources:
+        st.markdown("**Gelernte Quellen**")
+        _show_items(profile.uploaded_sources)
     if profile.past_destinations:
         st.markdown("**Bisherige Ziele**")
         st.write(", ".join(profile.past_destinations))

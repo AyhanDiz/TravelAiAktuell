@@ -1,33 +1,39 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Iterable
 
 from app.models.travel_request import TravelRequest
 from app.tools.openai_runtime import demo_fallback_enabled, generate_json
 
 
-KNOWN_INTERESTS = [
-    "food",
-    "gaming",
-    "anime",
-    "culture",
-    "local spots",
-    "nightlife",
-    "nature",
-    "luxury",
-    "adventure",
-]
-
 KNOWN_STYLES = ["relaxed", "adventure", "luxury", "budget", "balanced"]
+
+INTEREST_TERMS = {
+    "food": ["food", "essen", "restaurant", "restaurants", "cafe", "cafes"],
+    "gaming": ["gaming", "game", "games", "nintendo", "playstation", "arcade"],
+    "anime": ["anime", "manga"],
+    "culture": ["culture", "kultur", "kunst", "gallery", "galerie"],
+    "history": ["history", "geschichte", "historie", "historic", "museum"],
+    "local spots": ["local spots", "lokale spots", "lokal", "local", "viertel"],
+    "nightlife": ["nightlife", "club", "clubs", "party", "bar"],
+    "nature": ["nature", "natur", "park", "hiking", "wandern", "strand"],
+    "shopping": ["shopping", "shops", "boutique", "markt", "markets"],
+    "sport": ["sport", "sports", "stadium", "stadion"],
+    "luxury": ["luxury", "luxus"],
+    "adventure": ["adventure", "abenteuer"],
+}
 
 INTEREST_ALIASES = {
     "essen": "food",
     "geschichte": "history",
     "historie": "history",
     "kultur": "culture",
-    "sport": "sport",
-    "natur": "nature",
     "lokale spots": "local spots",
+    "lokal": "local spots",
+    "natur": "nature",
+    "luxus": "luxury",
 }
 
 
@@ -62,16 +68,17 @@ def parse_travel_request(text: str, fallback: TravelRequest) -> TravelRequest:
             },
             model_env="OPENAI_REQUEST_MODEL",
         )
+        avoid = _parse_avoid(text) or _as_string_list(data.get("avoid")) or fallback.avoid
         return TravelRequest(
-            destination=data.get("destination") or fallback.destination,
-            duration_days=int(data.get("duration_days") or fallback.duration_days),
-            budget=float(data.get("budget") or fallback.budget),
+            destination=str(data.get("destination") or fallback.destination),
+            duration_days=_parse_int(data.get("duration_days"), fallback.duration_days, minimum=1, maximum=14),
+            budget=_parse_float(data.get("budget"), fallback.budget),
             interests=_remove_avoided_interests(
                 _normalize_interests(data.get("interests") or fallback.interests),
-                data.get("avoid") or [],
+                avoid,
             ),
-            avoid=_parse_avoid(text) or data.get("avoid") or fallback.avoid,
-            travel_style=_parse_style(text) or data.get("travel_style") or fallback.travel_style,
+            avoid=sorted(set(_normalize_interests(avoid))),
+            travel_style=_parse_style(text) or _normalize_style(data.get("travel_style"), fallback.travel_style),
         )
 
     avoid = _parse_avoid(text) or fallback.avoid
@@ -80,15 +87,15 @@ def parse_travel_request(text: str, fallback: TravelRequest) -> TravelRequest:
         duration_days=_parse_days(text) or fallback.duration_days,
         budget=_parse_budget(text) or fallback.budget,
         interests=_remove_avoided_interests(_normalize_interests(_parse_interests(text) or fallback.interests), avoid),
-        avoid=avoid,
+        avoid=sorted(set(_normalize_interests(avoid))),
         travel_style=_parse_style(text) or fallback.travel_style,
     )
 
 
 def _parse_destination(text: str) -> str | None:
     patterns = [
-        r"nach\s+([A-Z][A-Za-z\- ]+?)(?:,| mit| fuer| fur| budget|$)",
-        r"in\s+([A-Z][A-Za-z\- ]+?)(?:,| mit| fuer| fur| budget|$)",
+        r"nach\s+([A-Z][A-Za-z\- ]+?)(?:,| mit| fuer| f\u00fcr| budget|$)",
+        r"in\s+([A-Z][A-Za-z\- ]+?)(?:,| mit| fuer| f\u00fcr| budget|$)",
     ]
     for pattern in patterns:
         match = re.search(pattern, text)
@@ -98,32 +105,38 @@ def _parse_destination(text: str) -> str | None:
 
 
 def _parse_days(text: str) -> int | None:
-    match = re.search(r"(\d{1,2})\s*(tage|tag|days|day)", text.lower())
+    match = re.search(r"(\d{1,2})\s*(tage|tag|days|day)", _normalize_text(text))
     if not match:
         return None
     return max(1, min(int(match.group(1)), 14))
 
 
 def _parse_budget(text: str) -> float | None:
-    match = re.search(r"(\d{2,5})\s*(eur|euro)", text.lower())
+    lower = _normalize_text(text)
+    match = re.search(r"(\d{2,5})\s*(eur|euro)", lower)
     if not match:
-        match = re.search(r"budget\s*(?:von|:)?\s*(\d{2,5})", text.lower())
+        match = re.search(r"budget\s*(?:von|:)?\s*(\d{2,5})", lower)
     return float(match.group(1)) if match else None
 
 
 def _parse_interests(text: str) -> list[str]:
-    lower = text.lower()
-    return [interest for interest in KNOWN_INTERESTS if interest in lower]
+    lower = _normalize_text(text)
+    found: list[str] = []
+    for interest, terms in INTEREST_TERMS.items():
+        if any(_contains_term(lower, term) for term in terms):
+            found.append(interest)
+    return found
 
 
 def _parse_avoid(text: str) -> list[str]:
-    lower = text.lower()
+    lower = _normalize_text(text)
     avoid: list[str] = []
-    if re.search(r"(hasst|hasse|mag kein|mag keine|keine|kein|ohne)\s+(essen|food|restaurants?|cafes?|cafés?)", lower):
+    dislike_prefix = r"(hasst|hasse|mag kein|mag keine|keine|kein|ohne)"
+    if re.search(fr"{dislike_prefix}\s+(essen|food|restaurants?|cafes?)", lower):
         avoid.extend(["food", "restaurants", "cafes"])
-    if re.search(r"(hasst|hasse|mag kein|mag keine|keine|kein|ohne)\s+(museen|museum|museums)", lower):
+    if re.search(fr"{dislike_prefix}\s+(museen|museum|museums)", lower):
         avoid.extend(["museums"])
-    if re.search(r"(hasst|hasse|mag kein|mag keine|keine|kein|ohne)\s+(clubs?|nightlife|party)", lower):
+    if re.search(fr"{dislike_prefix}\s+(clubs?|nightlife|party)", lower):
         avoid.extend(["nightlife", "clubs"])
     return sorted(set(avoid))
 
@@ -143,10 +156,10 @@ def _remove_avoided_interests(interests: list[str], avoid: list[str]) -> list[st
     return sorted(set(filtered))
 
 
-def _normalize_interests(interests: list[str]) -> list[str]:
+def _normalize_interests(interests: object) -> list[str]:
     normalized: list[str] = []
-    for interest in interests:
-        value = str(interest).strip().lower()
+    for interest in _as_string_list(interests):
+        value = interest.strip().lower()
         if not value:
             continue
         normalized.append(INTEREST_ALIASES.get(value, value))
@@ -154,10 +167,53 @@ def _normalize_interests(interests: list[str]) -> list[str]:
 
 
 def _parse_style(text: str) -> str | None:
-    lower = text.lower()
-    if "nicht stressig" in lower or "keinen stressigen" in lower:
+    lower = _normalize_text(text)
+    if "nicht stressig" in lower or "keinen stressigen" in lower or "entspannt" in lower:
         return "relaxed"
     for style in KNOWN_STYLES:
-        if style in lower:
+        if _contains_term(lower, style):
             return style
     return None
+
+
+def _normalize_style(value: object, fallback: str) -> str:
+    normalized = str(value or "").strip().lower()
+    return normalized if normalized in KNOWN_STYLES else fallback
+
+
+def _parse_int(value: object, fallback: int, *, minimum: int, maximum: int) -> int:
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        parsed = fallback
+    return max(minimum, min(parsed, maximum))
+
+
+def _parse_float(value: object, fallback: float) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return fallback
+
+
+def _as_string_list(value: object) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [item.strip() for item in re.split(r"[,;\n]+", value) if item.strip()]
+    if isinstance(value, Iterable):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [str(value).strip()] if str(value).strip() else []
+
+
+def _contains_term(text: str, term: str) -> bool:
+    normalized = _normalize_text(term)
+    if " " in normalized:
+        return normalized in text
+    return bool(re.search(fr"\b{re.escape(normalized)}\b", text))
+
+
+def _normalize_text(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value).lower())
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return " ".join(text.split())

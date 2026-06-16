@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 
 
@@ -16,8 +18,8 @@ class UserProfile:
     feedback_history: list[str] = field(default_factory=list)
     uploaded_sources: list[str] = field(default_factory=list)
 
-    def merged_interests(self, manual_interests: list[str]) -> list[str]:
-        values = [*self.interests, *manual_interests]
+    def merged_interests(self, manual_interests: object) -> list[str]:
+        values = [*_as_string_list(self.interests), *_as_string_list(manual_interests)]
         return sorted({value.strip().lower() for value in values if value.strip()})
 
     def to_dict(self) -> dict:
@@ -37,3 +39,13 @@ class UserProfile:
             feedback_history=data.get("feedback_history", []),
             uploaded_sources=data.get("uploaded_sources", []),
         )
+
+
+def _as_string_list(value: object) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [item.strip() for item in re.split(r"[,;\n]+", value) if item.strip()]
+    if isinstance(value, Iterable):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [str(value).strip()] if str(value).strip() else []

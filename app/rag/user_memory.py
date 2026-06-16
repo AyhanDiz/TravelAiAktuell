@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+from collections.abc import Iterable
 from pathlib import Path
 
 from app.models.user_profile import UserProfile
@@ -78,12 +80,12 @@ def _profile_from_dict(data: dict, fallback_user_id: str) -> UserProfile:
         interests=_clean_interests(data.get("interests", [])),
         budget_preference=data.get("budget_preference", "medium"),
         travel_style=data.get("travel_style", "balanced"),
-        avoid=data.get("avoid", []),
+        avoid=_clean_terms(data.get("avoid", [])),
         preferred_day_structure=data.get("preferred_day_structure", "balanced"),
-        source_notes=data.get("source_notes", []),
-        past_destinations=data.get("past_destinations", []),
-        feedback_history=data.get("feedback_history", []),
-        uploaded_sources=data.get("uploaded_sources", []),
+        source_notes=_clean_terms(data.get("source_notes", [])),
+        past_destinations=_clean_terms(data.get("past_destinations", [])),
+        feedback_history=_as_string_list(data.get("feedback_history", [])),
+        uploaded_sources=_clean_terms(data.get("uploaded_sources", [])),
     )
 
 
@@ -106,7 +108,7 @@ def _merge_unique(*groups: list[str]) -> list[str]:
     values: list[str] = []
     seen: set[str] = set()
     for group in groups:
-        for value in group:
+        for value in _as_string_list(group):
             normalized = value.strip().lower()
             if not normalized or normalized in NON_INTEREST_TERMS or normalized in seen:
                 continue
@@ -115,12 +117,34 @@ def _merge_unique(*groups: list[str]) -> list[str]:
     return values
 
 
-def _clean_interests(values: list[str]) -> list[str]:
+def _clean_interests(values: object) -> list[str]:
     return [
         value.strip().lower()
-        for value in values
+        for value in _as_string_list(values)
         if value.strip().lower() and value.strip().lower() not in NON_INTEREST_TERMS
     ]
+
+
+def _clean_terms(values: object) -> list[str]:
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for value in _as_string_list(values):
+        normalized = value.strip().lower()
+        if not normalized or normalized in seen:
+            continue
+        seen.add(normalized)
+        cleaned.append(normalized)
+    return cleaned
+
+
+def _as_string_list(value: object) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [item.strip() for item in re.split(r"[,;\n]+", value) if item.strip()]
+    if isinstance(value, Iterable):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [str(value).strip()] if str(value).strip() else []
 
 
 def _day_structure_from_style(travel_style: str) -> str:

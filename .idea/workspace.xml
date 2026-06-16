@@ -5,23 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="6f8cfc59-74e7-4b7e-861b-87745aea2197" name="Changes" comment="1commitnumber">
-      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/TravelAI.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/TravelAI.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/agents/planning_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/agents/planning_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/agents/preference_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/agents/preference_agent.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/agents/request_agent.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/agents/request_agent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/activity.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/activity.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/itinerary.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/itinerary.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/models/travel_request.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/travel_request.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/models/user_profile.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/models/user_profile.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/orchestrator.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/orchestrator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/rag/retrieval.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/rag/retrieval.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/rag/preference_documents.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/rag/preference_documents.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/rag/user_memory.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/rag/user_memory.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/tools/openai_runtime.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/tools/openai_runtime.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/tools/optimization_tool.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/tools/optimization_tool.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/tools/places_tool.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/tools/places_tool.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/tools/validation_tool.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/tools/validation_tool.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/tools/gmail_tool.py" beforeDir="false" afterPath="$PROJECT_DIR$/app/tools/gmail_tool.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/streamlit_app.py" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/streamlit_app.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -30,7 +23,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="45" />
+    <option name="cachedIndexableFilesCount" value="56" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -43,8 +36,8 @@
 }</component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/AMinato77/TravelAI.git&quot;,
-    &quot;accountId&quot;: &quot;7b0a37e0-1d37-454e-b00b-7096edcd1051&quot;
+    &quot;url&quot;: &quot;https://github.com/AyhanDiz/TravelAI_1.git&quot;,
+    &quot;accountId&quot;: &quot;4435882e-9402-462d-bea2-5474a548e34d&quot;
   }
 }</component>
   <component name="McpProjectServerCommands">
@@ -53,61 +46,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.2674319199616955" />
-      <entry key="MS500" value="3.4488193121900284" />
-      <entry key="S2" value="10.052234966574034" />
-      <entry key="S5" value="21.89032121717155" />
-      <entry key="S10" value="38.11031185674827" />
-      <entry key="S30" value="63.781785474868386" />
-      <entry key="S60" value="82.70346616031678" />
-      <entry key="M2" value="123.28444937704216" />
-      <entry key="M5" value="232.3600453158937" />
-      <entry key="M10" value="376.44440413164443" />
-      <entry key="M15" value="495.812019384577" />
-      <entry key="M30" value="779.1334640573479" />
-      <entry key="H1" value="1173.7628274281572" />
-      <entry key="H2" value="1720.5800572394744" />
-      <entry key="H4" value="2449.6634184951413" />
-      <entry key="D1" value="4011.8812993254815" />
-      <entry key="W1" value="4480.8702507618755" />
+      <entry key="MS100" value="2.0881354135519805" />
+      <entry key="MS500" value="5.952223768327293" />
+      <entry key="S2" value="18.74298737809605" />
+      <entry key="S5" value="37.88844510112591" />
+      <entry key="S10" value="58.53627668052174" />
+      <entry key="S30" value="87.66928851392046" />
+      <entry key="S60" value="98.72479042085054" />
+      <entry key="M2" value="105.50335270108388" />
+      <entry key="M5" value="113.57926607500679" />
+      <entry key="M10" value="122.56125747493708" />
+      <entry key="M15" value="136.46786739022227" />
+      <entry key="M30" value="215.44054784886072" />
+      <entry key="H1" value="471.7964274736076" />
+      <entry key="H2" value="1149.727659895862" />
+      <entry key="H4" value="2381.2747063606384" />
+      <entry key="D1" value="5746.433132196484" />
+      <entry key="W1" value="6932.890163592887" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="1.4933938172888286E-281" />
-      <entry key="S60" value="3.864445390076827E-141" />
-      <entry key="M2" value="6.216466351615489E-71" />
-      <entry key="M5" value="8.268323019160491E-29" />
-      <entry key="M10" value="9.093031958131279E-15" />
-      <entry key="M15" value="4.356514310516249E-10" />
-      <entry key="M30" value="2.0872264636392074E-5" />
-      <entry key="H1" value="0.004568617365942591" />
-      <entry key="H2" value="0.06759154803629072" />
-      <entry key="H4" value="0.259983745715564" />
-      <entry key="D1" value="0.7988974459960504" />
-      <entry key="W1" value="0.9684342657840086" />
+      <entry key="S10" value="4.89168509252648E-203" />
+      <entry key="S30" value="5.488393902719666E-68" />
+      <entry key="S60" value="3.4914120634254204E-34" />
+      <entry key="M2" value="3.0235393756087753E-17" />
+      <entry key="M5" value="4.6664308571653987E-7" />
+      <entry key="M10" value="0.0011783371817408069" />
+      <entry key="M15" value="0.016074722129225727" />
+      <entry key="M30" value="0.21949475923388742" />
+      <entry key="H1" value="0.8114572514694068" />
+      <entry key="H2" value="1.5693468385833265" />
+      <entry key="H4" value="2.259463259742254" />
+      <entry key="D1" value="3.5176556982432143" />
+      <entry key="W1" value="3.92248613731045" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.2423507662702138" />
-      <entry key="MS500" value="3.434075218181305" />
-      <entry key="S2" value="10.041161422633984" />
-      <entry key="S5" value="21.880695629060714" />
-      <entry key="S10" value="38.10196587449902" />
-      <entry key="S30" value="63.77713583132529" />
-      <entry key="S60" value="82.70043823923142" />
-      <entry key="M2" value="123.28216765168087" />
-      <entry key="M5" value="232.35828283235102" />
-      <entry key="M10" value="376.4429484376413" />
-      <entry key="M15" value="495.81072920400305" />
-      <entry key="M30" value="779.1324533848976" />
-      <entry key="H1" value="1173.7665977455288" />
-      <entry key="H2" value="1720.6470325834314" />
-      <entry key="H4" value="2449.922933459845" />
-      <entry key="D1" value="4012.6800581227285" />
-      <entry key="W1" value="4481.838662592589" />
+      <entry key="MS100" value="2.028661335107233" />
+      <entry key="MS500" value="5.918314393474568" />
+      <entry key="S2" value="18.715026575447148" />
+      <entry key="S5" value="37.865277810398936" />
+      <entry key="S10" value="58.517962442398364" />
+      <entry key="S30" value="87.65992606199741" />
+      <entry key="S60" value="98.71948218238273" />
+      <entry key="M2" value="105.50050029487528" />
+      <entry key="M5" value="113.5780146413788" />
+      <entry key="M10" value="122.56174485932192" />
+      <entry key="M15" value="136.483404872498" />
+      <entry key="M30" value="215.65948581930442" />
+      <entry key="H1" value="472.6071815022107" />
+      <entry key="H2" value="1151.2962537506012" />
+      <entry key="H4" value="2383.533493669887" />
+      <entry key="D1" value="5749.950546991605" />
+      <entry key="W1" value="6936.812608882545" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -118,32 +111,32 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.places_tool.executor": "Run",
-    "Python.test_geoapify_places.executor": "Run",
-    "Python.test_itinerary_builder.executor": "Run",
-    "Python.test_itinerary_optimizer.executor": "Run",
-    "Python.test_travel_data_pipeline.executor": "Run",
-    "Python.test_weather.executor": "Run",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "C:/Users/amint/PycharmProjects/TravelAI",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "ml.llm.LLMThirdPartyAiProvidersConfigurable",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.places_tool.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_geoapify_places.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_itinerary_builder.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_itinerary_optimizer.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_travel_data_pipeline.executor&quot;: &quot;Run&quot;,
+    &quot;Python.test_weather.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/amint/PycharmProjects/TravelAI&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;application.passwordSafe&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Python.test_itinerary_optimizer">
     <configuration name="places_tool" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="TravelAI" />
@@ -267,9 +260,9 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.test_travel_data_pipeline" />
         <item itemvalue="Python.test_itinerary_optimizer" />
         <item itemvalue="Python.test_itinerary_builder" />
-        <item itemvalue="Python.test_travel_data_pipeline" />
         <item itemvalue="Python.test_geoapify_places" />
         <item itemvalue="Python.places_tool" />
       </list>

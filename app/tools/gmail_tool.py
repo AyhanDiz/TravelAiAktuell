@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import json
+import unicodedata
 from dataclasses import dataclass, field
 from email.utils import parseaddr
 from pathlib import Path
@@ -22,8 +23,10 @@ NEWSLETTER_QUERY_TERMS = [
     "anmelden",
     "angebot",
     "angebote",
-    "bestätigen",
+    "bestaetige",
     "bestaetigen",
+    "bestatige",
+    "bestatigen",
     "briefing",
     "deal",
     "deals",
@@ -51,8 +54,10 @@ NEWSLETTER_SIGNAL_TERMS = [
     "anmelden",
     "angebot",
     "angebote",
-    "bestätigen",
+    "bestaetige",
     "bestaetigen",
+    "bestatige",
+    "bestatigen",
     "briefing",
     "deal",
     "deals",
@@ -116,7 +121,15 @@ def gmail_credentials_path() -> Path:
 
 
 def get_gmail_account_email(user_id: str) -> str:
-    profile = _build_gmail_service(user_id).users().getProfile(userId="me").execute()
+    service = _build_gmail_service(user_id)
+    try:
+        profile = service.users().getProfile(userId="me").execute()
+    except Exception as exc:
+        if not _is_invalid_grant_error(exc):
+            raise
+        _delete_file(_token_path(user_id))
+        service = _build_gmail_service(user_id)
+        profile = service.users().getProfile(userId="me").execute()
     return str(profile.get("emailAddress", ""))
 
 
@@ -184,17 +197,34 @@ def fetch_gmail_newsletter_messages(
 
     messages: list[GmailNewsletterMessage] = []
     for message_id in message_ids:
-        raw_message = (
-            service.users()
-            .messages()
-            .get(
-                userId="me",
-                id=message_id,
-                format="metadata",
-                metadataHeaders=DEFAULT_HEADERS,
+        try:
+            raw_message = (
+                service.users()
+                .messages()
+                .get(
+                    userId="me",
+                    id=message_id,
+                    format="metadata",
+                    metadataHeaders=DEFAULT_HEADERS,
+                )
+                .execute()
             )
-            .execute()
-        )
+        except Exception as exc:
+            if not _is_invalid_grant_error(exc):
+                raise
+            _delete_file(_token_path(user_id))
+            service = _build_gmail_service(user_id)
+            raw_message = (
+                service.users()
+                .messages()
+                .get(
+                    userId="me",
+                    id=message_id,
+                    format="metadata",
+                    metadataHeaders=DEFAULT_HEADERS,
+                )
+                .execute()
+            )
         parsed = _parse_message(raw_message)
         if parsed and _is_newsletter_like(parsed, labels):
             messages.append(parsed)
@@ -239,13 +269,31 @@ def _load_or_authorize_credentials(user_id: str, clients: dict):
     token_path = _token_path(user_id)
     credentials = None
     if token_path.exists():
-        credentials = clients["Credentials"].from_authorized_user_file(str(token_path), [GMAIL_READONLY_SCOPE])
+        try:
+            credentials = clients["Credentials"].from_authorized_user_file(str(token_path), [GMAIL_READONLY_SCOPE])
+        except Exception:
+            _delete_file(token_path)
+            credentials = None
 
     if credentials and credentials.valid:
         return credentials
 
     if credentials and credentials.expired and credentials.refresh_token:
-        credentials.refresh(clients["Request"]())
+        try:
+            credentials.refresh(clients["Request"]())
+        except Exception:
+            _delete_file(token_path)
+            flow = clients["InstalledAppFlow"].from_client_secrets_file(
+                str(credentials_file),
+                [GMAIL_READONLY_SCOPE],
+            )
+            try:
+                credentials = flow.run_local_server(port=_oauth_port(), open_browser=True)
+            except Exception as flow_exc:
+                raise GmailIntegrationError(
+                    "Das Gmail-Token war abgelaufen oder widerrufen. "
+                    "Ein neuer OAuth-Login konnte nicht abgeschlossen werden."
+                ) from flow_exc
     else:
         flow = clients["InstalledAppFlow"].from_client_secrets_file(
             str(credentials_file),
@@ -291,13 +339,13 @@ def _list_candidate_message_ids(service, *, query: str, label_ids: list[str], ma
 
 def _candidate_searches(base_query: str, label_ids: list[str]) -> list[tuple[str, str | None]]:
     searches: list[tuple[str, str | None]] = []
-    searches.append((base_query, None))
     for category in GMAIL_CATEGORY_QUERIES:
         searches.append((f"{base_query} category:{category}", None))
     for term in NEWSLETTER_QUERY_TERMS:
         searches.append((f"{base_query} {term}", None))
     for label_id in label_ids:
         searches.append((base_query, label_id))
+    searches.append((base_query, None))
     return searches or [(base_query, None)]
 
 
@@ -341,8 +389,8 @@ def _is_newsletter_like(message: GmailNewsletterMessage, configured_label_ids: l
     labels = set(message.labels)
     if labels.intersection(DEFAULT_LABEL_IDS) or labels.intersection(configured_label_ids or []):
         return True
-    searchable_text = f"{message.sender} {message.subject} {message.snippet}".lower()
-    return any(term in searchable_text for term in NEWSLETTER_SIGNAL_TERMS)
+    searchable_text = _normalize_text(f"{message.sender} {message.subject} {message.snippet}")
+    return any(_normalize_text(term) in searchable_text for term in NEWSLETTER_SIGNAL_TERMS)
 
 
 def _build_source_text(messages: list[GmailNewsletterMessage]) -> str:
@@ -393,6 +441,18 @@ def _resolve_path(value: str) -> Path:
     return ROOT / path
 
 
+def _delete_file(path: Path) -> None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _is_invalid_grant_error(exc: Exception) -> bool:
+    text = str(exc).lower()
+    return "invalid_grant" in text or "token has been expired or revoked" in text
+
+
 def _safe_user_id(user_id: str) -> str:
     return "".join(char for char in user_id if char.isalnum() or char in ("-", "_")).strip() or "demo_user_1"
 
@@ -405,3 +465,9 @@ def _oauth_port() -> int:
 def _label_ids() -> list[str]:
     raw_value = os.getenv("GMAIL_LABEL_IDS", ",".join(DEFAULT_LABEL_IDS))
     return [label.strip() for label in raw_value.split(",") if label.strip()]
+
+
+def _normalize_text(value: object) -> str:
+    text = unicodedata.normalize("NFKD", str(value).lower())
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return " ".join(text.split())

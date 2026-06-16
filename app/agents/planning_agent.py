@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
+
 from app.models.activity import Activity
 from app.models.itinerary import Itinerary, ItineraryDay
 from app.models.user_profile import UserProfile
@@ -9,7 +12,7 @@ from app.tools.openai_runtime import demo_fallback_enabled, generate_json
 
 def create_initial_itinerary(destination: str, days: int, activities: list[Activity]) -> Itinerary:
     plan_days: list[ItineraryDay] = []
-    for day_number in range(1, max(1, days) + 1):
+    for day_number in range(1, max(1, min(days, 14)) + 1):
         start = (day_number - 1) * 3
         plan_days.append(ItineraryDay(day=day_number, activities=activities[start : start + 3]))
     return Itinerary(destination=destination, days=plan_days)
@@ -67,9 +70,11 @@ def _itinerary_from_plan(
     by_name = {activity.name.strip().lower(): activity for activity in activities}
     plan_days: list[ItineraryDay] = []
     for day_data in data.get("days", []):
+        if not isinstance(day_data, dict):
+            continue
         selected = [
             by_name[name.strip().lower()]
-            for name in day_data.get("activity_names", [])
+            for name in _as_string_list(day_data.get("activity_names", []))
             if name.strip().lower() in by_name
         ]
         plan_days.append(
@@ -104,3 +109,13 @@ def _parse_notes(value) -> list[str]:
     if isinstance(value, str):
         return [value] if value.strip() else []
     return [str(value)]
+
+
+def _as_string_list(value) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [item.strip() for item in re.split(r"[,;\n]+", value) if item.strip()]
+    if isinstance(value, Iterable):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [str(value).strip()] if str(value).strip() else []
